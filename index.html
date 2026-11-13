@@ -11,16 +11,30 @@
         .container { max-width: 1200px; width: 100%; background: #ffffff; border-radius: 36px; padding: 35px 45px 40px; box-shadow: 0 20px 50px rgba(0, 20, 40, 0.10); position: relative; overflow: hidden; }
         
         /* 全局链接去除下划线 */
-        a, a:link, a:visited, a:hover, a:active { text-decoration: none !important; color: inherit !important; }
+        a, a:link, a:visited, a:hover, a:active { text-decoration: none !important; }
         
         /* 头部样式 */
         .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; border-bottom: 2px solid #e9edf4; padding-bottom: 18px; }
         .header-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
         .city-name { font-size: 32px; font-weight: 700; color: #0a2540; }
         
-        /* 为副标题添加交互效果 */
-        .city-sub { font-size: 16px; color: #5b6f82; background: #eef2f7; padding: 4px 20px; border-radius: 40px; cursor: pointer; transition: all 0.2s; display: inline-block; }
-        .city-sub:hover { background: #dce8f5; color: #1a5a8a; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(26,90,138,0.1); }
+        /* 【修复这里】：恢复原本的蓝灰配色，并添加交互 */
+        .city-sub { 
+            font-size: 16px; 
+            color: #5b6f82; /* 恢复原本的文字颜色 */
+            background: #eef2f7; /* 恢复原本的背景色 */
+            padding: 4px 20px; 
+            border-radius: 40px; 
+            cursor: pointer; 
+            transition: all 0.2s ease; 
+            display: inline-block; 
+        }
+        .city-sub:hover { 
+            background: #dce8f5; /* 悬停时背景稍微加深 */
+            color: #1a5a8a; /* 悬停时文字变蓝 */
+            transform: translateY(-2px); 
+            box-shadow: 0 4px 10px rgba(26,90,138,0.15); 
+        }
         
         .header-right { display: flex; align-items: center; }
         .clock-box { font-size: 15px; font-weight: 600; color: #1a5a8a; background: #f0f6ff; padding: 6px 16px; border-radius: 30px; border: 1px solid #dce8f5; display: flex; align-items: center; gap: 6px; }
@@ -60,7 +74,7 @@
         .org-root { background: #1c3a5a; color: white; padding: 12px 32px; border-radius: 60px; font-weight: 600; font-size: 18px; white-space: nowrap; }
         .org-branches { display: flex; flex-wrap: wrap; gap: 10px 16px; }
         
-        /* 为轨道交通添加悬停提示的效果修饰 */
+        /* 轨道交通悬浮效果 */
         .org-item { background: white; border: 1px solid #cdddee; padding: 8px 24px; border-radius: 40px; font-weight: 500; color: #1b3c5e; font-size: 15px; cursor: default; user-select: none; }
         .org-item.rail { background: #fff; border-color: #cdddee; color: #1b3c5e; cursor: help; transition: 0.2s; }
         .org-item.rail:hover { border-color: #2b6f9e; background: #f4f9ff; color: #1a5a8a; }
