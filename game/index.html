@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>岭南游戏 · 岭南市</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif; }
+  body { background: #e8edf4; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+  .container { max-width: 1000px; width: 100%; background: #ffffff; border-radius: 36px; padding: 35px 45px 40px; box-shadow: 0 20px 50px rgba(0, 20, 40, 0.10); position: relative; overflow: hidden; }
+  a, a:link, a:visited, a:hover, a:active { text-decoration: none !important; }
+
+  .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; border-bottom: 2px solid #e9edf4; padding-bottom: 18px; }
+  .header-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .city-name { font-size: 32px; font-weight: 700; color: #0a2540; }
+  .city-sub { font-size: 16px; color: #5b6f82; background: #eef2f7; padding: 4px 20px; border-radius: 40px; transition: all 0.2s ease; display: inline-block; }
+  .city-sub:hover { background: #dce8f5; color: #1a5a8a; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(26,90,138,0.15); }
+  .back-btn { font-size: 15px; font-weight: 600; color: #1a5a8a; background: #f0f6ff; padding: 6px 16px; border-radius: 30px; border: 1px solid #dce8f5; transition: 0.2s; }
+  .back-btn:hover { background: #dce8f5; transform: translateY(-2px); }
+
+  .slogan { background: linear-gradient(135deg, #f0f5fe, #e6edf8); border-radius: 24px; padding: 24px 32px; margin: 8px 0 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .slogan h2 { font-size: 24px; font-weight: 500; color: #163753; }
+  .slogan span { background: rgba(255,255,255,0.6); padding: 4px 24px; border-radius: 60px; font-weight: 500; color: #1c4a6e; font-size: 15px; }
+
+  .card { background: #fafcff; border-radius: 24px; padding: 22px 26px; margin-bottom: 20px; border: 1px solid #eef3f9; transition: 0.2s; }
+  .card:hover { border-color: #d5e0ed; }
+  .card h3 { font-size: 20px; font-weight: 600; color: #1a3450; border-left: 5px solid #2b6f9e; padding-left: 16px; margin-bottom: 14px; }
+  .card p { color: #2e445c; line-height: 1.7; font-size: 15px; }
+
+  .btn { display: inline-block; padding: 10px 30px; background: #1a3a5a; color: #fff !important; border: none; border-radius: 40px; font-weight: 500; font-size: 15px; cursor: pointer; transition: 0.2s; }
+  .btn:hover { background: #0a2a44; transform: translateY(-2px); }
+  .btn.ghost { background: #eef2f7; color: #1a3450 !important; }
+  .btn.ghost:hover { background: #dce8f5; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .rule-box { background: #f4f9ff; border-radius: 16px; padding: 16px 20px; margin: 14px 0; border-left: 4px solid #e8b86d; font-size: 14px; color: #2a4058; line-height: 1.8; }
+  .btnrow { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
+
+  .qmeta { display: flex; justify-content: space-between; font-size: 14px; color: #5b6f82; margin-bottom: 8px; }
+  .progressbar { height: 8px; background: #e9edf4; border-radius: 20px; overflow: hidden; margin: 10px 0 16px; }
+  .progressbar i { display: block; height: 100%; background: #2b6f9e; transition: width 0.25s; }
+  .qtitle { font-size: 18px; font-weight: 600; color: #0a2540; line-height: 1.7; margin-bottom: 14px; }
+  .opt { display: block; width: 100%; text-align: left; padding: 11px 16px; margin: 8px 0; border: 1px solid #cdddee; background: #fff; border-radius: 14px; cursor: pointer; font-size: 15px; color: #1f3a55; transition: 0.15s; }
+  .opt:hover { background: #eaf2fc; }
+  .opt.sel { background: #e8f1fb; border-color: #2b6f9e; color: #0a2a44; font-weight: 600; }
+  .navrow { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+
+  .score { font-size: 48px; font-weight: 700; color: #1a5a8a; text-align: center; margin: 8px 0; }
+  .rank { text-align: center; font-size: 17px; color: #3a5f7a; margin-bottom: 18px; }
+  .wrong-item { background: #fff7f5; border: 1px solid #f0d5cf; border-left: 5px solid #d9534f; border-radius: 14px; padding: 14px 18px; margin: 12px 0; }
+  .wrong-item .wq { font-size: 15px; font-weight: 600; color: #0a2540; margin-bottom: 6px; }
+  .wrong-item p { font-size: 14px; line-height: 1.7; color: #3a4f63; }
+  .wrong-item .your { color: #b2412c; }
+  .wrong-item .right { color: #1f6b3d; font-weight: 600; }
+
+  .comment-box { background: #f6faff; border-radius: 24px; padding: 22px 26px; margin: 20px 0; border: 1px solid #e1ebf5; }
+  .comment-box h3 { font-size: 19px; font-weight: 600; color: #1a3450; border-left: 5px solid #2b6f9e; padding-left: 14px; margin-bottom: 8px; }
+  .comment-box p { font-size: 14px; color: #5b6f82; line-height: 1.7; margin-bottom: 12px; }
+
+  .footer { margin-top: 24px; text-align: center; font-size: 14px; color: #5b738b; border-top: 1px solid #e4ebf3; padding-top: 20px; }
+
+  @media (max-width: 768px) {
+    body { padding: 10px; }
+    .container { padding: 18px 16px 28px; border-radius: 24px; }
+    .city-name { font-size: 24px; }
+    .slogan { padding: 18px 16px; }
+    .slogan h2 { font-size: 20px; }
+    .qtitle { font-size: 15px; }
+    .opt { font-size: 14px; padding: 9px 12px; }
+    .score { font-size: 38px; }
+    .card, .comment-box { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-left">
+      <span class="city-name">🎮 岭南游戏</span>
+      <span class="city-sub">Lingnan Game · 知识考试</span>
+    </div>
+    <a href="/" class="back-btn">← 返回门户</a>
+  </div>
+
+  <div class="slogan">
+    <h2>📝 岭南市 · 城市规划考试</h2>
+    <span>100 题 · 交卷评分 · 错题订正</span>
+  </div>
+
+  <!-- 开始 -->
+  <div class="panel active" id="startPanel">
+    <div class="card">
+      <h3>📌 考试说明</h3>
+      <p>本页面为岭南市知识考试游戏，共 <strong>100 道单选题</strong>，内容涵盖城市理念、重点项目、组织架构与规划常识。</p>
+      <div class="rule-box">
+        · 共 100 题，每题 1 分，满分 100 分<br>
+        · 可随时上一题/下一题，答完可交卷<br>
+        · 交卷后显示分数、评级，并逐题列出错题与正确答案<br>
+        · 支持重新开始
+      </div>
+      <div class="btnrow">
+        <button class="btn" onclick="startExam()">开始考试</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 答题 -->
+  <div class="panel" id="examPanel">
+    <div class="card">
+      <div class="qmeta">
+        <span id="qIndex">第 1 / 100 题</span>
+        <span id="qAnswered">已答 0 题</span>
+      </div>
+      <div class="progressbar"><i id="progressFill" style="width:1%"></i></div>
+      <div class="qtitle" id="qTitle"></div>
+      <div id="qOptions"></div>
+      <div class="navrow">
+        <button class="btn ghost" id="prevBtn" onclick="prevQ()">← 上一题</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn ghost" id="nextBtn" onclick="nextQ()">下一题 →</button>
+          <button class="btn" id="submitBtn" onclick="submitExam()">交卷</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 成绩 -->
+  <div class="panel" id="resultPanel">
+    <div class="card">
+      <h3>🏁 考试成绩</h3>
+      <div class="score" id="scoreText">0</div>
+      <div class="rank" id="rankText"></div>
+      <div class="btnrow">
+        <button class="btn ghost" onclick="restartExam()">再考一次</button>
+        <button class="btn" onclick="backToStart()">返回首页</button>
+      </div>
+      <h3 style="margin-top:22px;">❌ 错题订正</h3>
+      <div id="wrongList"></div>
+    </div>
+  </div>
+
+  <!-- 留言板 -->
+  <div class="comment-box">
+    <h3>💬 考后留言板</h3>
+    <p>使用 GitHub 账号登录后可发帖交流，留言会自动保存到仓库 Discussions。</p>
+    <div class="giscus"></div>
+  </div>
+
+  <div class="footer">岭南游戏 · 岭南市</div>
+</div>
+
+<!-- Giscus：请去 https://giscus.app 用 HL183/LingnanLingnan 生成后替换 -->
+<script src="https://giscus.app/client.js"
+        data-repo="HL183/LingnanLingnan"
+        data-repo-id="请替换为你的RepoID"
+        data-category="General"
+        data-category-id="请替换为你的CategoryID"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="top"
+        data-theme="light"
+        data-lang="zh-CN"
+        data-loading="lazy"
+        crossorigin="anonymous"
+        async>
+</script>
+
+<script>
+const QUESTIONS = [
+  {q:"岭南市秉持的城市发展理念是？",o:["前瞻 · 务实 · 开放","快速 · 粗放 · 封闭","保守 · 静态 · 单一","规模优先 · 速度至上"],a:0},
+  {q:"岭南站定位为哪一区域的枢纽？",o:["海江新城（主核）","岭西区","东港区","南屏镇"],a:0},
+  {q:"岭南站首期总规模为多少台多少线？",o:["22台26线","10台12线","12台14线","18台20线"],a:0},
+  {q:"岭南站地面层主要服务什么？",o:["市域铁路","城市地铁","长途客运","货运专线"],a:0},
+  {q:"岭南站地下层全面接入什么？",o:["城市地铁线路","市域铁路","高速公路","港口航线"],a:0},
+  {q:"岭南站建筑外观借鉴了哪座车站的设计？",o:["茂名站","广州站","深圳北站","湛江站"],a:0},
+  {q:"岭海新城在岭南市空间格局中的定位是？",o:["城市小型核心新城","主核","副核","卫星镇"],a:0},
+  {q:"岭海新城以什么为核心驱动？",o:["金融商务","重工业","农业","旅游"],a:0},
+  {q:"岭海新城地处哪两条江的交汇处？",o:["岭江与海江","珠江与长江","西江与北江","韩江与榕江"],a:0},
+  {q:"岭海新城紧邻什么机构？",o:["市行政中心","火车站","机场","港口"],a:0},
+  {q:"岭南市建城纪念日是哪一天？",o:["8月18日","5月1日","10月1日","6月11日"],a:0},
+  {q:"岭南市正式开工的日期是？",o:["2026年6月11日","2026年5月1日","2026年7月1日","2026年8月18日"],a:0},
+  {q:"岭南市前期规划启动于哪一年哪一月？",o:["2026年5月","2025年5月","2026年6月","2026年7月"],a:0},
+  {q:"岭南市组织架构确立、各部门启动是在？",o:["2026年7月","2026年5月","2026年6月","2026年8月"],a:0},
+  {q:"岭海新城规划推进是在？",o:["2026年8月","2026年5月","2026年6月","2026年7月"],a:0},
+  {q:"岭南市创建者是？",o:["航洛","林建华","高家明","云屏"],a:0},
+  {q:"创建者的座右铭是？",o:["为有心中山海，万事终将为成","天下兴亡，匹夫有责","实事求是","敢为人先"],a:0},
+  {q:"岭南市市政团队的最高层级是？",o:["岭南市 · 市政团队","行政办公厅","发展规划局","城市建设局"],a:0},
+  {q:"下列哪一项不属于岭南市市政团队分支？",o:["岭南市数据报告中心","行政办公厅","发展规划局","城市建设局"],a:0},
+  {q:"岭南市数据报告中心属于？",o:["支撑机构","行政部门","下属区县","临时工作组"],a:0},
+  {q:"岭南市城市策略研究中心属于？",o:["支撑机构","行政部门","下属区县","临时工作组"],a:0},
+  {q:"负责统筹协调、公文管理及日常事务的是？",o:["行政办公厅","发展规划局","城市建设局","对外联络部"],a:0},
+  {q:"负责城市发展战略、中长期规划及经济模拟研究的是？",o:["发展规划局","行政办公厅","交通运输局","数字宣传中心"],a:0},
+  {q:"主管城市基础设施建设、建筑设计及工程监管的是？",o:["城市建设局","发展规划局","交通运输局","对外联络部"],a:0},
+  {q:"负责城市道路交通、公交系统及智能调度管理的是？",o:["交通运输局","城市建设局","行政办公厅","数字宣传中心"],a:0},
+  {q:"负责跨区域合作、友好城市对接及对外交流的是？",o:["对外联络部","行政办公厅","交通运输局","数字宣传中心"],a:0},
+  {q:"负责城市形象宣传、视觉设计及新媒体内容创作的是？",o:["数字宣传中心","对外联络部","发展规划局","行政办公厅"],a:0},
+  {q:"专注城市模型研究、交通仿真及前沿建筑技术探索的是？",o:["岭南都市研究院","数字宣传中心","交通运输局","城市建设局"],a:0},
+  {q:"负责城市轨道交通线网规划、建设及运营管理的是？",o:["城市轨道交通有限公司","交通运输局","城市建设局","发展规划局"],a:0},
+  {q:"城市轨道交通有限公司当前处于什么阶段？",o:["前期筹备阶段","全面运营阶段","已建成阶段","已停运阶段"],a:0},
+  {q:"岭南市当前重点推进的两大板块是？",o:["岭西区与岭东区","岭南区与岭北区","海江区与江城区","东港区与西港区"],a:0},
+  {q:"“岭南启新 · 方域拓途”中的“方域”最接近哪项含义？",o:["规划布局与区域拓展","财政预算","人口统计","交通调度"],a:0},
+  {q:"岭南市门户的英文副标题是？",o:["Lingnan City · 虚拟规划门户","Lingnan City · Game Portal","Lingnan City · News","Lingnan City · Map"],a:0},
+  {q:"城市规划中“用地性质”最常见的基本分类不包括？",o:["行政区","住宅用地","商业用地","工业用地"],a:0},
+  {q:"下列哪项属于公共服务设施？",o:["学校","工厂","仓库","停车场"],a:0},
+  {q:"下列哪项属于交通基础设施？",o:["道路与轨道","学校","医院","公园"],a:0},
+  {q:"下列哪项属于生态绿地？",o:["公园与农林","商业楼","工业厂房","变电站"],a:0},
+  {q:"城市“一主一副两小核”中，“主核”通常指？",o:["海江新城","岭西区","东港区","南屏镇"],a:0},
+  {q:"“TOD”模式通常指？",o:["以公共交通为导向的开发","以工业为导向的开发","以旅游为导向的开发","以农业为导向的开发"],a:0},
+  {q:"“15分钟生活圈”主要强调？",o:["步行范围内可达基本公共服务","15分钟直达市中心","15分钟完成通勤","15分钟建一栋楼"],a:0},
+  {q:"城市路网中等级最高、通行能力最强的是？",o:["快速路","支路","街巷","步行道"],a:0},
+  {q:"城市交通中“拥堵指数”越高说明？",o:["交通越拥堵","交通越畅通","人口越少","道路越多"],a:0},
+  {q:"“公交优先”政策的核心目的是？",o:["提高公共交通分担率","限制私家车购买","取消步行道","减少道路数量"],a:0},
+  {q:"城市“海绵城市”建设主要应对什么问题？",o:["内涝与雨水利用","空气污染","噪声污染","光污染"],a:0},
+  {q:"城市“职住平衡”指？",o:["就业与居住空间相对均衡","工资与房价相等","岗位数与人口数相等","通勤时间归零"],a:0},
+  {q:"城市更新中“微改造”的特点是？",o:["小规模、渐进式改善","大拆大建","全部推倒重建","停止一切建设"],a:0},
+  {q:"下列哪项最可能提高居民幸福感？",o:["增加公园与公共服务","减少学校","提高拥堵","削减医疗"],a:0},
+  {q:"城市规划中“容积率”指？",o:["地上总建筑面积与用地面积的比值","绿地率","建筑密度","道路宽度"],a:0},
+  {q:"“建筑密度”指？",o:["建筑基底面积占用地面积的比例","总建筑面积与用地面积之比","绿地占用地比例","道路占用地比例"],a:0},
+  {q:"“绿地率”指？",o:["用地内绿地面积占用地总面积的比例","建筑面积占比","道路面积占比","人口密度"],a:0},
+  {q:"城市“天际线”主要指？",o:["城市建筑轮廓线","道路中心线","河流岸线","行政边界线"],a:0},
+  {q:"“城市体检”通常用于？",o:["评估城市运行与设施短板","测量海拔","统计人口性别","计算GDP"],a:0},
+  {q:"“城市韧性”强调？",o:["城市应对灾害与冲击的能力","城市扩张速度","城市人口规模","城市房价水平"],a:0},
+  {q:"“公共服务均等化”强调？",o:["不同区域居民享有大致均衡的公共服务","所有设施集中市中心","取消农村设施","只服务少数人"],a:0},
+  {q:"“产城融合”指？",o:["产业与城市功能协同布局","只发展工业","只发展住宅","工业全部外迁"],a:0},
+  {q:"“多规合一”指？",o:["多种规划相互衔接统一","只保留一种规划","取消规划","随机规划"],a:0},
+  {q:"“城市设计”主要关注？",o:["空间形态与公共环境品质","财政收支","人口普查","企业注册"],a:0},
+  {q:"“控制性详细规划”主要确定？",o:["用地性质与开发强度等控制指标","城市宣传口号","干部任免","企业利润"],a:0},
+  {q:"“国土空间规划”的基础作用是？",o:["统筹空间保护与开发","统计GDP","管理人事","发布新闻"],a:0},
+  {q:"“生态保护红线”指？",o:["必须严格保护的空间边界","城市主干道红线","建筑退让线","行政界线"],a:0},
+  {q:"“永久基本农田”主要保障？",o:["粮食安全","工业用地","商业用地","交通用地"],a:0},
+  {q:"“城市开发边界”主要用于？",o:["防止城市无序蔓延","扩大耕地","增加工业排放","减少公园"],a:0},
+  {q:"“智慧城市”建设通常不包括？",o:["取消所有公共服务","数据共享","智能交通","数字政务"],a:0},
+  {q:"“数字孪生城市”指？",o:["城市实体的数字映射模型","城市人口统计表","城市财政账本","城市宣传册"],a:0},
+  {q:"“绿色出行”通常鼓励？",o:["步行、骑行与公共交通","全部私家车","全部飞机","全部货运"],a:0},
+  {q:"“慢行系统”主要指？",o:["步行与自行车系统","高速公路","铁路货运","航空运输"],a:0},
+  {q:"“综合交通枢纽”的作用是？",o:["多种交通方式高效衔接","只停靠一种车辆","只服务货运","只服务旅游"],a:0},
+  {q:"“市域铁路”主要连接？",o:["中心城区与周边城镇","城市内部街巷","国际航线","货运码头"],a:0},
+  {q:"“城市地铁”主要服务？",o:["城市内部大运量客运","跨省货运","国际客运","农业灌溉"],a:0},
+  {q:"“公交专用道”的主要目的是？",o:["保障公交准点与速度","增加私家车车道","减少公交线路","限制行人"],a:0},
+  {q:"“停车难”问题通常可通过什么缓解？",o:["增加公共停车与公交替代","取消所有公交","减少道路","提高车速上限"],a:0},
+  {q:"“交通需求管理”常见措施不包括？",o:["无限增加私家车","错峰出行","拥堵收费","公交优先"],a:0},
+  {q:"“城市更新”与“新城建设”的关系是？",o:["二者可并行、互补","只能二选一","完全无关","新城必须取代旧城"],a:0},
+  {q:"“老旧小区改造”通常不包括？",o:["拆除全部历史建筑","加装电梯","管网更新","环境整治"],a:0},
+  {q:"“保障性住房”的主要目标是？",o:["保障中低收入群体居住","提高商品房价格","减少人口","扩大工业用地"],a:0},
+  {q:"“房价收入比”越高通常说明？",o:["购房压力越大","购房越容易","收入越高","房价越低"],a:0},
+  {q:"“土地出让金”属于？",o:["政府性基金收入","企业利润","个人工资","社会保险费"],a:0},
+  {q:"“财政预算”的核心是？",o:["收支安排与平衡","人口统计","城市规划","交通调度"],a:0},
+  {q:"“招商引资”的主要目的是？",o:["引入企业与投资促进发展","减少就业","提高税收零增长","限制产业"],a:0},
+  {q:"“营商环境”通常包括？",o:["政务效率、市场秩序与法治保障","只有房价","只有天气","只有人口"],a:0},
+  {q:"“居民信心”通常受什么影响？",o:["公共服务、就业与治理水平","只受天气影响","只受房价影响","只受人口影响"],a:0},
+  {q:"“幸福指数”通常综合衡量？",o:["衣食住行与公共服务满意度","仅GDP","仅人口","仅财政"],a:0},
+  {q:"“GDP同比”指？",o:["与上年同期相比的增速","与上月相比","与十年前相比","与目标值相比"],a:0},
+  {q:"“常住人口”指？",o:["在本地居住半年以上的人口","仅户籍人口","仅流动人口","仅就业人口"],a:0},
+  {q:"“就业岗位”不足最可能导致？",o:["人口外流与信心下降","房价暴涨","交通消失","财政暴增"],a:0},
+  {q:"“社会问题”清单通常用于？",o:["提示待处理民生与治理议题","发布广告","统计天气","管理代码"],a:0},
+  {q:"“部门委托”在虚拟政务中通常指？",o:["把任务交给对应部门执行","取消部门","合并城市","停止预算"],a:0},
+  {q:"“重点工程”通常具有什么特征？",o:["投资大、周期长、影响广","投资极小","周期极短","无任何影响"],a:0},
+  {q:"“项目预留扩建空间”的主要目的是？",o:["适应未来增长需求","减少投资","降低标准","限制客流"],a:0},
+  {q:"“立体布局”常见于？",o:["综合交通枢纽","小型公园","农田","步行街"],a:0},
+  {q:"“空中连廊”的主要作用是？",o:["连接不同站厅或建筑、方便换乘","增加广告位","降低建筑高度","替代地铁"],a:0},
+  {q:"“站城一体”强调？",o:["车站与城市功能融合开发","车站与城市完全隔离","只建车站不建配套","车站远离城区"],a:0},
+  {q:"“市域铁路正线”中的“正线”通常指？",o:["列车正常运行的主线路","站台线","检修线","停车线"],a:0},
+  {q:"“台”和“线”在车站规模中分别指？",o:["站台数量与股道数量","楼层数与房间数","出口数与入口数","车位与车道"],a:0},
+  {q:"“滨水商务区”通常强调？",o:["依托水岸环境发展商务功能","远离水体发展工业","填河造地建工厂","取消公共空间"],a:0},
+  {q:"“生态公园”在城市中的主要功能不包括？",o:["提高工业排放","改善环境","提供休闲空间","调节微气候"],a:0},
+  {q:"“金融城基地”最可能吸引哪类机构？",o:["金融机构与总部企业","重化工企业","大型农场","煤矿企业"],a:0},
+  {q:"“中高层大厦楼群”通常对应哪种用地？",o:["商业商务用地","基本农田","生态红线区","水域"],a:0},
+  {q:"“城市政治金融中心”通常集聚？",o:["行政与金融商务功能","纯农业","纯工业","纯旅游"],a:0},
+  {q:"“岭南灵韵与现代新城交相辉映”体现了什么理念？",o:["文化传承与现代发展并重","只保留旧城","只建新城","放弃文化"],a:0},
+  {q:"“每一寸土地，都承载着对未来的想象”强调的是？",o:["规划的前瞻性与责任感","土地可以随意浪费","无需规划","只重当下"],a:0},
+  {q:"“共筑未来”最符合下列哪项？",o:["公众参与与共同建设","个人独断","拒绝合作","停止发展"],a:0}
+];
+
+let cur = 0;
+let answers = new Array(QUESTIONS.length).fill(-1);
+
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startExam() {
+  cur = 0;
+  answers = new Array(QUESTIONS.length).fill(-1);
+  showPanel('examPanel');
+  renderQ();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function renderQ() {
+  const q = QUESTIONS[cur];
+  document.getElementById('qIndex').textContent = `第 ${cur+1} / ${QUESTIONS.length} 题`;
+  const answered = answers.filter(v=>v!==-1).length;
+  document.getElementById('qAnswered').textContent = `已答 ${answered} 题`;
+  document.getElementById('progressFill').style.width = ((cur+1)/QUESTIONS.length*100)+'%';
+  document.getElementById('qTitle').textContent = q.q;
+
+  const box = document.getElementById('qOptions');
+  box.innerHTML = '';
+  q.o.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt' + (answers[cur] === i ? ' sel' : '');
+    b.textContent = String.fromCharCode(65+i) + '. ' + opt;
+    b.onclick = () => { answers[cur] = i; renderQ(); };
+    box.appendChild(b);
+  });
+
+  document.getElementById('prevBtn').disabled = cur === 0;
+  document.getElementById('nextBtn').style.display = cur === QUESTIONS.length-1 ? 'none' : 'inline-block';
+}
+
+function prevQ(){ if(cur>0){cur--;renderQ();} }
+function nextQ(){ if(cur<QUESTIONS.length-1){cur++;renderQ();} }
+
+function submitExam() {
+  const unanswered = answers.filter(v=>v===-1).length;
+  if (unanswered > 0 && !confirm(`还有 ${unanswered} 题未作答，确定交卷吗？`)) return;
+
+  let score = 0;
+  const wrongs = [];
+  QUESTIONS.forEach((q, i) => {
+    if (answers[i] === q.a) score++;
+    else wrongs.push({i, q, your: answers[i]});
+  });
+
+  const pct = Math.round(score / QUESTIONS.length * 100);
+  let rank = '';
+  if (pct >= 90) rank = '🏆 城市规划专家';
+  else if (pct >= 75) rank = '🎖️ 优秀规划员';
+  else if (pct >= 60) rank = '📘 合格见习生';
+  else rank = '📚 还需继续学习';
+
+  document.getElementById('scoreText').textContent = `${score} / ${QUESTIONS.length}`;
+  document.getElementById('rankText').textContent = `${pct} 分 · ${rank}`;
+
+  const list = document.getElementById('wrongList');
+  if (wrongs.length === 0) {
+    list.innerHTML = '<p style="color:#1f6b3d;font-weight:600;font-size:15px;">🎉 全部答对，没有错题！</p>';
+  } else {
+    list.innerHTML = '';
+    wrongs.forEach(w => {
+      const div = document.createElement('div');
+      div.className = 'wrong-item';
+      const yourText = w.your === -1 ? '未作答' : String.fromCharCode(65+w.your)+'. '+w.q.o[w.your];
+      const rightText = String.fromCharCode(65+w.q.a)+'. '+w.q.o[w.q.a];
+      div.innerHTML = `
+        <div class="wq">第 ${w.i+1} 题：${w.q.q}</div>
+        <p class="your">你的答案：${yourText}</p>
+        <p class="right">正确答案：${rightText}</p>
+      `;
+      list.appendChild(div);
+    });
+  }
+  showPanel('resultPanel');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function restartExam() { startExam(); }
+function backToStart() { showPanel('startPanel'); window.scrollTo({top:0, behavior:'smooth'}); }
+</script>
+</body>
+</html>
