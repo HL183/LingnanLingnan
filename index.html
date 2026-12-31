@@ -68,7 +68,6 @@
       font-size: 26px; font-weight: 700; color: #a63a1a; min-height: 70px;
       display: flex; align-items: center; justify-content: center; padding: 10px 16px;
       background: rgba(255,245,225,.8); border-radius: 24px; border: 1px solid #ffe0b8;
-      /* 去掉 transform 动画，避免卡顿 */
     }
     .btn-blessing { margin-top: 18px; padding: 12px 44px; font-size: 18px; font-weight: 600; color: #fff; background: #e87a3a; border: none; border-radius: 60px; cursor: pointer; transition: background .18s ease, transform .12s ease; }
     .btn-blessing:hover { background: #c95a1a; }
@@ -235,13 +234,14 @@
     <button class="btn-enter" id="enterBtn">进入网站</button>
   </div>
 
-  <!-- 跨年后的新年快乐蒙层 -->
+  <!-- 跨年后的新年快乐蒙层（加了进入按钮） -->
   <div id="newyearOverlay" class="newyear-overlay hidden">
     <div class="emoji-row">🎉🎊🧧</div>
     <div class="big-text">新年快乐</div>
     <div class="sub-text">HAPPY NEW YEAR · 2027</div>
     <div class="emoji-row">🎆🎇✨</div>
     <div style="margin-top:30px;font-size:18px;color:#b47a4a;">岭南市 · 与你共度新岁</div>
+    <button id="overlayEnterBtn" style="margin-top:28px;padding:12px 44px;font-size:18px;font-weight:700;color:#fff;background:#b44a1a;border:none;border-radius:60px;cursor:pointer;box-shadow:0 6px 18px rgba(180,74,26,.35);">进入岭南市 →</button>
   </div>
 
   <!-- 主容器 -->
@@ -460,6 +460,25 @@
     const splash = document.getElementById('splash');
     const enterBtn = document.getElementById('enterBtn');
     const mainContainer = document.getElementById('mainContainer');
+    const overlayEnterBtn = document.getElementById('overlayEnterBtn');
+
+    function showMainHome() {
+      mainContainer.style.display = 'block';
+      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+      document.getElementById('page-home').classList.remove('hidden');
+      document.querySelectorAll('.nav a').forEach(l => l.classList.remove('active'));
+      document.querySelector('.nav a[data-page="home"]').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeNewYearOverlay() {
+      document.getElementById('newyearOverlay').classList.add('hidden');
+      splash.style.display = 'none';
+      showMainHome();
+    }
+    window.closeNewYearOverlay = closeNewYearOverlay;
+
+    overlayEnterBtn.addEventListener('click', closeNewYearOverlay);
 
     if (sessionStorage.getItem('entered')) {
       splash.style.display = 'none';
@@ -473,12 +492,7 @@
       splash.classList.add('hidden');
       setTimeout(() => { splash.style.display = 'none'; }, 800);
       sessionStorage.setItem('entered', 'true');
-      mainContainer.style.display = 'block';
-      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
-      document.getElementById('page-home').classList.remove('hidden');
-      document.querySelectorAll('.nav a').forEach(l => l.classList.remove('active'));
-      document.querySelector('.nav a[data-page="home"]').classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showMainHome();
     });
 
     // 外链点击特效
@@ -529,14 +543,9 @@
     updateCountdown();
     window.countdownInterval = setInterval(updateCountdown, 1000);
 
-    // 祝福语（优化卡顿）
-    const blessings = ["新年快乐，万事如意！","岭南市祝您元旦快乐！","岁岁常欢愉，年年皆胜意","🧧 恭喜发财，好运连连","🎉 愿新年胜旧年","✨ 新年新气象，岭南新篇章","🎊 跨年快乐，未来可期","🏮 灯火可亲，新年团圆","🎆 烟花向星辰，所愿皆成真","🍊 大吉大利，新年顺遂","🚀 岭南启新，方域拓途","🌆 城市向上，新年更好","💫 心有所向，新年可期","🎈 一元复始，万象更新","📆 2027，请多指教","🧨 爆竹声中一岁除","🎇 愿新年，晨昏无恙，岁月温柔","🍀 新年好运，不期而遇","🏙️ 岭南新城，新年新貌","🎁 新年礼物已送达，请查收好运","🌈 新年彩虹，万事顺意","💖 爱在岭南，新年快乐","🌠 流星划过，新年愿望都实现","🎵 新年乐章，岭南奏响","🚇 开往新年的列车，已发车","🏗️ 建设不停，新年加油","📐 规划新一年，未来可期","🌟 星光不问赶路人，新年加油","🧣 冬日暖阳，新年安康","🎉 岭南市祝您2027新年快乐","🍾 为新的一年干杯","🏮 张灯结彩，喜迎新年","🎆 跨年之夜，岭南与你同在","✨ 愿新年，心之所向，行之所至","🌄 新年第一缕阳光，温暖如初","🎊 新年到，福气到","🧧 红包拿来，好运常在","🚀 新年新高度，岭南新速度","🎈 放飞新年愿望","🌆 城市灯火，新年不夜","💫 新年星辰，照亮前路","🥂 敬新年，敬自己","🎇 烟火年年，岁岁平安","🏙️ 岭南与您，共赴新程","📅 2027，万事胜意","🎁 新年惊喜，正在派送","🌈 新年好运，接踵而至","🎵 新年歌单已备好","🍊 新年甜甜蜜蜜","🎉 岭南市·新年快乐","🧨 岁末将至，敬颂冬绥", "🏮 新岁序开，同赴新程", "🎆 旧岁千般皆如意，新年万事定称心",
-"✨ 愿新年，胜旧年，常安长安", "🍊 橘祥如意，大吉大利", "🎊 欢愉且胜意，万事尽可期",
-"🌠 星河长明，新年可期", "🏙️ 岭南新岁，万象生辉", "🎁 新岁启封，美好常在",
-"🚇 新年新程，一路生花", "🏗️ 筑梦新岁，岭南向上", "📐 新岁蓝图，步步生辉",
-"🧧 福启新岁，万事顺遂", "🎈 岁岁常欢愉，万事皆胜意", "🌟 新岁平安，喜乐长安",
-"🎵 新年新韵，岭南新声", "🌈 新岁如愿，所行皆坦途", "🍀 新年好运，常伴左右",
-"💖 岭南与你，新岁同欢", "🎉 新年快乐，2027 万事胜意"];
+    // 祝福语（70条，无重复，英文逗号分隔）
+    const blessings = ["新年快乐，万事如意！","岭南市祝您元旦快乐！","岁岁常欢愉，年年皆胜意","🧧 恭喜发财，好运连连","🎉 愿新年胜旧年","✨ 新年新气象，岭南新篇章","🎊 跨年快乐，未来可期","🏮 灯火可亲，新年团圆","🎆 烟花向星辰，所愿皆成真","🍊 大吉大利，新年顺遂","🚀 岭南启新，方域拓途","🌆 城市向上，新年更好","💫 心有所向，新年可期","🎈 一元复始，万象更新","📆 2027，请多指教","🧨 爆竹声中一岁除","🎇 愿新年，晨昏无恙，岁月温柔","🍀 新年好运，不期而遇","🏙️ 岭南新城，新年新貌","🎁 新年礼物已送达，请查收好运","🌈 新年彩虹，万事顺意","💖 爱在岭南，新年快乐","🌠 流星划过，新年愿望都实现","🎵 新年乐章，岭南奏响","🚇 开往新年的列车，已发车","🏗️ 建设不停，新年加油","📐 规划新一年，未来可期","🌟 星光不问赶路人，新年加油","🧣 冬日暖阳，新年安康","🎉 岭南市祝您2027新年快乐","🍾 为新的一年干杯","🏮 张灯结彩，喜迎新年","🎆 跨年之夜，岭南与你同在","✨ 愿新年，心之所向，行之所至","🌄 新年第一缕阳光，温暖如初","🎊 新年到，福气到","🧧 红包拿来，好运常在","🚀 新年新高度，岭南新速度","🎈 放飞新年愿望","🌆 城市灯火，新年不夜","💫 新年星辰，照亮前路","🥂 敬新年，敬自己","🎇 烟火年年，岁岁平安","🏙️ 岭南与您，共赴新程","📅 2027，万事胜意","🎁 新年惊喜，正在派送","🌈 新年好运，接踵而至","🎵 新年歌单已备好","🍊 新年甜甜蜜蜜","🎉 岭南市·新年快乐","🧨 岁末将至，敬颂冬绥","🏮 新岁序开，同赴新程","🎆 旧岁千般皆如意，新年万事定称心","✨ 愿新年，胜旧年，常安长安","🍊 橘祥如意，大吉大利","🎊 欢愉且胜意，万事尽可期","🌠 星河长明，新年可期","🏙️ 岭南新岁，万象生辉","🎁 新岁启封，美好常在","🚇 新年新程，一路生花","🏗️ 筑梦新岁，岭南向上","📐 新岁蓝图，步步生辉","🧧 福启新岁，万事顺遂","🎈 岁岁常欢愉，万事皆胜意","🌟 新岁平安，喜乐长安","🎵 新年新韵，岭南新声","🌈 新岁如愿，所行皆坦途","🍀 新年好运，常伴左右","💖 岭南与你，新岁同欢","🎉 新年快乐，2027 万事胜意"];
+
     const blessingText = document.getElementById('blessingText');
     const btnBlessing = document.getElementById('btnBlessing');
     let lastIndex = -1;
@@ -553,7 +562,6 @@
       lastIndex = idx;
       blessingText.textContent = blessings[idx];
 
-      // 彩蛋计数
       if (!gameRunning) {
         blessingClickCount++;
         if (blessingClickCount >= TRIGGER_COUNT) {
@@ -595,7 +603,7 @@
       lastSpawnTime = 0;
       lanternGame.classList.add('active');
       showToast('🎉 彩蛋触发！接住 50 个 2027 灯笼即可退出', 2200);
-      spawnLantern(); // 先来一个
+      spawnLantern();
       requestAnimationFrame(gameLoop);
     }
 
@@ -614,7 +622,7 @@
     }
 
     function spawnLantern() {
-      const is2027 = Math.random() < 0.62; // 62% 是 2027
+      const is2027 = Math.random() < 0.62;
       const label = is2027 ? '2027' : '2026';
       const el = document.createElement('div');
       el.className = 'lantern ' + (is2027 ? 'l-2027' : 'l-2026');
@@ -627,7 +635,7 @@
       el.style.top = '-90px';
       el.style.transform = 'translateY(0)';
 
-      const speed = 110 + Math.random() * 80; // px/s
+      const speed = 110 + Math.random() * 80;
       const obj = { el, y: -90, speed, is2027, clicked: false };
       el.addEventListener('click', () => handleLanternClick(obj));
       el.addEventListener('touchstart', (ev) => { ev.preventDefault(); handleLanternClick(obj); }, { passive: false });
@@ -643,21 +651,14 @@
         score++;
         lanternScoreEl.textContent = `${score} / ${TARGET_SCORE}`;
         obj.el.classList.add('pop');
-        setTimeout(() => {
-          obj.el.remove();
-        }, 220);
-        if (score >= TARGET_SCORE) {
-          endLanternGame(true);
-        }
+        setTimeout(() => { obj.el.remove(); }, 220);
+        if (score >= TARGET_SCORE) endLanternGame(true);
       } else {
-        // 2026 点错了：扣分（不低于0）+ 抖动
         score = Math.max(0, score - 1);
         lanternScoreEl.textContent = `${score} / ${TARGET_SCORE}`;
         obj.el.classList.add('wrong');
         showToast('这是 2026，点 2027 哦！', 900);
-        setTimeout(() => {
-          if (obj.el) obj.el.classList.remove('wrong');
-        }, 260);
+        setTimeout(() => { if (obj.el) obj.el.classList.remove('wrong'); }, 260);
       }
     }
 
@@ -665,7 +666,6 @@
       if (!gameRunning) return;
       if (!lastSpawnTime) lastSpawnTime = timestamp;
 
-      // 每 ~450ms 生成一个
       if (timestamp - lastSpawnTime > 450) {
         lastSpawnTime = timestamp;
         spawnLantern();
@@ -689,13 +689,12 @@
       lanternAnimationId = requestAnimationFrame(gameLoop);
     }
 
-    // 手动退出按钮（保留，但不算达成）
     lanternExitBtn.addEventListener('click', () => {
       endLanternGame(false);
       showToast('已退出小游戏，再来点 5 次祝福可再次触发', 1800);
     });
 
-    // 跨年判断
+    // 跨年判断：如果当前时间已经过了2027-01-01，显示新年快乐蒙层（但用户可点按钮进入）
     (function() {
       if (new Date() >= new Date(2027, 0, 1, 0, 0, 0)) {
         document.getElementById('newyearOverlay').classList.remove('hidden');
